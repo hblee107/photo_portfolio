@@ -290,6 +290,7 @@ dialog::backdrop {
     </div>
 
     <div class="row">
+        <button class="d" id="pe-del" type="button">삭제</button>
         <button class="p" id="pe-ok">수정 내용 저장</button>
         <button data-x>취소</button>
     </div>
@@ -806,10 +807,45 @@ $('#lb-edit').onclick = () => {
     $('#pe-model').value = p.model || '';
     $('#pe-genre').value = p.genre || '';
     $('#pe-char').value = p.char || '';
-
+    resetPhotoDelete();
     $('#dEdit').showModal();
 };
 
+let pendingPhotoDeleteId = null;
+
+function resetPhotoDelete() {
+    pendingPhotoDeleteId = null;
+    const button = $('#pe-del');
+    if (button) button.textContent = '삭제';
+}
+
+$('#dEdit').addEventListener('close', resetPhotoDelete);
+
+$('#pe-del').onclick = () => {
+    const photo = vis()[lb];
+    if (!photo) return;
+
+    const button = $('#pe-del');
+
+    if (pendingPhotoDeleteId !== photo.id) {
+        pendingPhotoDeleteId = photo.id;
+        button.textContent = '다시 눌러 삭제';
+        return;
+    }
+
+    S.photos = S.photos.filter(item => item.id !== photo.id);
+    if (expandedPhotoId === photo.id) expandedPhotoId = null;
+
+    save();
+    rPhoto();
+
+    if (lb >= vis().length) {
+        lb = Math.max(0, vis().length - 1);
+    }
+
+    $('#dEdit').close();
+    if ($('#dLb').open) $('#dLb').close();
+};
 
 // 수정 내용 저장
 $('#pe-ok').onclick = () => {
